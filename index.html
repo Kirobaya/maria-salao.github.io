@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registro de Serviços – Unhas & Escovas</title>
+  <style>
+    :root {
+      --fundo: #121212;
+      --texto: #ffffff;
+      --input-bg: #1e1e1e;
+      --input-border: #333333;
+      --botao: #ff4081;
+      --botao-hover: #f50057;
+      --botao-tema: #ff80ab;
+      --borda-erro: #ff5252;
+    }
+
+    .tema-claro {
+      --fundo: #ffffff;
+      --texto: #000000;
+      --input-bg: #f9f9f9;
+      --input-border: #e0e0e0;
+      --botao: #e91e63;
+      --botao-hover: #c2185b;
+      --botao-tema: #e91e63;
+      --borda-erro: #ff5252;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background-color: var(--fundo);
+      color: var(--texto);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      position: relative;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: var(--botao);
+    }
+
+    #login {
+      background: var(--input-bg);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 15px;
+      background: var(--input-bg);
+      border: 2px solid var(--input-border);
+      border-radius: 8px;
+      color: var(--texto);
+      font-size: 16px;
+      margin: 10px 0;
+    }
+
+    input.error {
+      border-color: var(--borda-erro);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: var(--botao);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 10px 0;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--botao-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #principal {
+      display: none;
+      background: var(--input-bg);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    #btn-tema {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--botao-tema);
+      color: white;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      margin: 12px 0;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(255, 64, 129, 0.1);
+      border-left: 4px solid var(--botao);
+      border-radius: 6px;
+      font-weight: bold;
+      display: none;
+    }
+
+    .registro-item {
+      padding: 10px;
+      border-bottom: 1px solid var(--input-border);
+      font-size: 0.95rem;
+    }
+
+    #btn-sair, #btn-trocar-senha {
+      background: #666;
+    }
+    #btn-sair:hover, #btn-trocar-senha:hover {
+      background: #555;
+    }
+
+    /* Modal de troca de senha */
+    #modal-senha {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+    }
+
+    .modal-content {
+      background: var(--input-bg);
+      margin: 10% auto;
+      padding: 30px;
+      width: 90%;
+      max-width: 500px;
+      border-radius: 12px;
+      border: 2px solid var(--botao);
+    }
+
+    .close {
+      color: var(--botao);
+      float: right;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="tema-escuro">
+
+  <button id="btn-tema" class="icone">☀️</button>
+
+  <div class="container">
+    <h1>💅 Registro de Serviços</h1>
+
+    <!-- Tela de Login -->
+    <div id="login">
+      <input type="text" id="usuario" placeholder="Usuário" value="gerente" readonly />
+      <input type="password" id="senha" placeholder="Senha (mín. 9 dígitos)" minlength="9" />
+      <button id="btn-entrar">Entrar</button>
+    </div>
+
+    <!-- Tela Principal -->
+    <div id="principal">
+      <select id="dia">
+        <option value="">Selecione o dia</option>
+        <option value="Segunda">Segunda-feira</option>
+        <option value="Terça">Terça-feira</option>
+        <option value="Quarta">Quarta-feira</option>
+        <option value="Quinta">Quinta-feira</option>
+        <option value="Sexta">Sexta-feira</option>
+        <option value="Sábado">Sábado</option>
+      </select>
+
+      <select id="funcionaria">
+        <option value="">Selecione a funcionária</option>
+        <option value="Ana">Ana</option>
+        <option value="Julia">Júlia</option>
+        <option value="Carla">Carla</option>
+        <option value="Mariana">Mariana</option>
+      </select>
+
+      <input type="number" id="unhas" min="0" placeholder="Quantidade de unhas" />
+      <input type="number" id="escovas" min="0" placeholder="Quantidade de escovas" />
+
+      <button id="registrar">Registrar</button>
+      <button id="ver-registros">Ver Registros</button>
+      <button id="btn-trocar-senha">Trocar Senha</button>
+      <button id="btn-sair">Sair</button>
+
+      <div id="resultado"></div>
+      <div id="lista-registros" style="margin-top: 20px; display: none;"></div>
+    </div>
+  </div>
+
+  <!-- Modal de Troca de Senha -->
+  <div id="modal-senha">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 style="color: var(--botao); text-align:center;">Trocar Senha</h2>
+      <input type="password" id="senha-atual" placeholder="Senha atual" />
+      <input type="password" id="nova-senha" placeholder="Nova senha (mín. 9 dígitos)" />
+      <input type="password" id="confirmar-senha" placeholder="Confirmar nova senha" />
+      <button id="btn-confirmar-senha">Confirmar</button>
+      <button id="btn-cancelar-senha">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    // Tema
+    const body = document.body;
+    const btnTema = document.getElementById("btn-tema");
+    const isClaro = localStorage.getItem("tema") === "claro";
+    
+    if (isClaro) {
+      body.classList.add("tema-claro");
+      btnTema.textContent = "🌙";
+    }
+
+    btnTema.addEventListener("click", () => {
+      body.classList.toggle("tema-claro");
+      const modoClaro = body.classList.contains("tema-claro");
+      btnTema.textContent = modoClaro ? "🌙" : "☀️";
+      localStorage.setItem("tema", modoClaro ? "claro" : "escuro");
+    });
+
+    // === LOGIN E SENHA ===
+    const loginDiv = document.getElementById("login");
+    const principalDiv = document.getElementById("principal");
+    const senhaInput = document.getElementById("senha");
+    const btnEntrar = document.getElementById("btn-entrar");
+
+    // Carrega a senha salva (se existir)
+    let senhaAtual = localStorage.getItem("senha") || "minhasenha123";
+
+    // Verifica login persistente
+    if (localStorage.getItem("logado") === "sim") {
+      loginDiv.style.display = "none";
+      principalDiv.style.display = "block";
+    }
+
+    btnEntrar.addEventListener("click", () => {
+      if (senhaInput.value === senhaAtual) {
+        localStorage.setItem("logado", "sim");
+        loginDiv.style.display = "none";
+        principalDiv.style.display = "block";
+      } else {
+        alert("❌ Senha incorreta!");
+        senhaInput.classList.add("error");
+        setTimeout(() => senhaInput.classList.remove("error"), 2000);
+      }
+    });
+
+    // === TROCA DE SENHA ===
+    const modalSenha = document.getElementById("modal-senha");
+    const btnTrocarSenha = document.getElementById("btn-trocar-senha");
+    const btnFechar = document.querySelector(".close");
+    const btnCancelarSenha = document.getElementById("btn-cancelar-senha");
+    const btnConfirmarSenha = document.getElementById("btn-confirmar-senha");
+
+    btnTrocarSenha.addEventListener("click", () => {
+      modalSenha.style.display = "block";
+      document.getElementById("senha-atual").value = "";
+      document.getElementById("nova-senha").value = "";
+      document.getElementById("confirmar-senha").value = "";
+    });
+
+    btnFechar.onclick = () => modalSenha.style.display = "none";
+    btnCancelarSenha.onclick = () => modalSenha.style.display = "none";
+    window.onclick = (event) => {
+      if (event.target === modalSenha) modalSenha.style.display = "none";
+    };
+
+    btnConfirmarSenha.addEventListener("click", () => {
+      const senhaAtualInput = document.getElementById("senha-atual").value;
+      const novaSenha = document.getElementById("nova-senha").value;
+      const confirmarSenha = document.getElementById("confirmar-senha").value;
+
+      // Validações
+      if (senhaAtualInput !== senhaAtual) {
+        alert("❌ Senha atual incorreta!");
+        return;
+      }
+      if (novaSenha.length < 9) {
+        alert("❌ A nova senha deve ter pelo menos 9 caracteres!");
+        return;
+      }
+      if (novaSenha !== confirmarSenha) {
+        alert("❌ As senhas novas não coincidem!");
+        return;
+      }
+
+      // Atualiza a senha
+      senhaAtual = novaSenha;
+      localStorage.setItem("senha", novaSenha);
+      alert("✅ Senha alterada com sucesso!");
+      modalSenha.style.display = "none";
+    });
+
+    // === SAIR ===
+    document.getElementById("btn-sair").addEventListener("click", () => {
+      localStorage.removeItem("logado");
+      principalDiv.style.display = "none";
+      loginDiv.style.display = "block";
+      senhaInput.value = "";
+    });
+
+    // === REGISTRO ===
+    const diaSelect = document.getElementById("dia");
+    const funcSelect = document.getElementById("funcionaria");
+    const unhasInput = document.getElementById("unhas");
+    const escovasInput = document.getElementById("escovas");
+    const registrarBtn = document.getElementById("registrar");
+    const resultadoDiv = document.getElementById("resultado");
+    const verRegistrosBtn = document.getElementById("ver-registros");
+    const listaRegistrosDiv = document.getElementById("lista-registros");
+
+    function calcularTotal(dia, qtdUnhas, qtdEscovas) {
+      const valorUnha = ["Segunda", "Terça", "Quarta"].includes(dia) ? 30 : 35;
+      const valorEscova = 40;
+      return (qtdUnhas * valorUnha) + (qtdEscovas * valorEscova);
+    }
+
+    function validarCampos() {
+      let valido = true;
+      [diaSelect, funcSelect, unhasInput, escovasInput].forEach(el => {
+        if (!el.value.trim() || (el.type === "number" && el.value < 0)) {
+          el.classList.add("error");
+          valido = false;
+        } else {
+          el.classList.remove("error");
+        }
+      });
+      return valido;
+    }
+
+    registrarBtn.addEventListener("click", () => {
+      if (!validarCampos()) return;
+
+      const dia = diaSelect.value;
+      const funcionaria = funcSelect.value;
+      const unhas = parseInt(unhasInput.value) || 0;
+      const escovas = parseInt(escovasInput.value) || 0;
+      const total = calcularTotal(dia, unhas, escovas);
+
+      const registro = {
+        data: new Date().toLocaleDateString("pt-BR"),
+        dia,
+        funcionaria,
+        unhas,
+        escovas,
+        total
+      };
+
+      const registros = JSON.parse(localStorage.getItem("registros")) || [];
+      registros.push(registro);
+      localStorage.setItem("registros", JSON.stringify(registros));
+
+      resultadoDiv.style.display = "block";
+      resultadoDiv.textContent = `${unhas} unha(s) + ${escovas} escova(s) = R$ ${total.toFixed(2).replace(".", ",")}`;
+
+      unhasInput.value = "";
+      escovasInput.value = "";
+    });
+
+    verRegistrosBtn.addEventListener("click", () => {
+      const registros = JSON.parse(localStorage.getItem("registros")) || [];
+      if (registros.length === 0) {
+        listaRegistrosDiv.innerHTML = "<p>Nenhum registro encontrado.</p>";
+      } else {
+        listaRegistrosDiv.innerHTML = registros.map(r => 
+          `<div class="registro-item">
+            <strong>${r.data}</strong> • ${r.dia} • ${r.funcionaria}<br>
+            ${r.unhas} unhas + ${r.escovas} escovas = R$ ${r.total.toFixed(2).replace(".", ",")}
+          </div>`
+        ).join("");
+      }
+      listaRegistrosDiv.style.display = "block";
+    });
+  </script>
+
+</body>
+</html>
